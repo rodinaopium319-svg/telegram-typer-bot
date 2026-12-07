@@ -1,0 +1,25 @@
+{
+  "name": "telegram-typer-bot",
+  "version": "2.0.0",
+  "description": "Telegram auto typer: several people, each with their own Telegram account, scripts, secret word and speed, all controlled from one Telegram bot",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node test/engine.test.js"
+  },
+  "keywords": [
+    "telegram",
+    "userbot",
+    "gramjs",
+    "typer"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "pg": "^8.23.1",
+    "teleproto": "^1.236.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

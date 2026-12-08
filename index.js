@@ -45,7 +45,11 @@ if (!mgr.owner()) console.log(`🔑 أول مرة: ابعت للبوت: /start $
 
 require('./lib/telegram').create({ token, mgr, claimCode }).start()
 
-mgr.init().then(n => console.log(n ? `✅ ${n} حساب تيليجرام متصل` : '📱 مفيش حسابات مربوطة. من البوت: /api ثم /qr أو /login'))
+require('./lib/mirror').restoreAll()
+    .then(n => { if (n) console.log(`♻️ رجعت ${n} ملف إعدادات من الداتابيز`) })
+    .catch(e => console.error('restore failed:', e && e.message))
+    .then(() => mgr.init())
+    .then(n => console.log(n ? `✅ ${n} حساب تيليجرام متصل` : '📱 مفيش حسابات مربوطة. من البوت: /api ثم /qr أو /login'))
 
 process.on('uncaughtException', e => console.error('Uncaught Exception:', e))
 process.on('unhandledRejection', e => console.error('Unhandled Rejection:', e))

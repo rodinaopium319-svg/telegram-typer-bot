@@ -41,15 +41,18 @@ const mgr = require('./lib/manager').create({
 })
 
 const claimCode = process.env.TELEGRAM_CLAIM_CODE || require('crypto').randomBytes(4).toString('hex')
-if (!mgr.owner()) console.log(`🔑 أول مرة: ابعت للبوت: /start ${claimCode}`)
 
-require('./lib/telegram').create({ token, mgr, claimCode }).start()
-
-require('./lib/mirror').restoreAll()
-    .then(n => { if (n) console.log(`♻️ رجعت ${n} ملف إعدادات من الداتابيز`) })
-    .catch(e => console.error('restore failed:', e && e.message))
-    .then(() => mgr.init())
-    .then(n => console.log(n ? `✅ ${n} حساب تيليجرام متصل` : '📱 مفيش حسابات مربوطة. من البوت: /api ثم /qr أو /login'))
+// الترتيب مهم: نرجّع الإعدادات من الداتابيز الأول، وبعدها نشغّل البوت ونتصل بالحساب
+;(async () => {
+    try {
+        const restored = await require('./lib/mirror').restoreAll()
+        if (restored) console.log(`♻️ رجعت ${restored} ملف إعدادات من الداتابيز`)
+    } catch (e) { console.error('restore failed:', e && e.message) }
+    if (!mgr.owner()) console.log(`🔑 أول مرة: ابعت للبوت: /start ${claimCode}`)
+    require('./lib/telegram').create({ token, mgr, claimCode }).start()
+    const linked = await mgr.init()
+    console.log(linked ? `✅ ${linked} حساب تيليجرام متصل` : '📱 مفيش حسابات مربوطة. من البوت: /api ثم /qr أو /login')
+})()
 
 process.on('uncaughtException', e => console.error('Uncaught Exception:', e))
 process.on('unhandledRejection', e => console.error('Unhandled Rejection:', e))
